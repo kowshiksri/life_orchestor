@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[PROJECT_NAME]</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-card: #1a1a26;
+      --bg-card-hover: #22222f;
+      --bg-card-selected: #1e1a2e;
+      --text-primary: #e8e6f0;
+      --text-secondary: #8a889a;
+      --text-muted: #5a586a;
+      --accent: #7c5cfc;
+      --accent-glow: rgba(124, 92, 252, 0.25);
+      --accent-hover: #9478ff;
+      --danger: #ff4d6a;
+      --success: #34d399;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --transition-section: 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+      --transition-fast: 0.2s ease;
+      --max-width: 640px;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ── Progress Bar ── */
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+      z-index: 100;
+      transition: width 0.4s ease;
+    }
+
+    /* ── App Container ── */
+    #app {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── Screens (hero, sections, output) ── */
+    .screen {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: translateY(40px);
+      pointer-events: none;
+      transition: opacity var(--transition-section), transform var(--transition-section);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+      overflow-y: auto;
+    }
+
+    .screen.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .screen.exit-up {
+      opacity: 0;
+      transform: translateY(-40px);
+    }
+
+    .screen-inner {
+      width: 100%;
+      max-width: var(--max-width);
+    }
+
+    /* ── Hero ── */
+    #hero .screen-inner {
+      text-align: center;
+    }
+
+    #hero h1 {
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+      background: linear-gradient(135deg, var(--text-primary), var(--accent-hover));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    #hero .subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      color: var(--text-secondary);
+      margin-bottom: 2.5rem;
+      line-height: 1.6;
+    }
+
+    .btn-begin {
+      display: inline-block;
+      padding: 1rem 3rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      font-family: var(--font);
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: background var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .btn-begin:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px var(--accent-glow);
+    }
+
+    /* ── Section Labels ── */
+    .section-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 4vw, 2.25rem);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.01em;
+    }
+
+    .section-subtitle {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+      line-height: 1.5;
+    }
+
+    /* ── Form Elements ── */
+    .field-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .field-label .optional {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 0.8rem;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      font-size: 1rem;
+      font-family: var(--font);
+      color: var(--text-primary);
+      background: var(--bg-card);
+      border: 1px solid var(--text-muted);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* ── Select Cards ── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-grid.two-col {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .card-grid.three-col {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .select-card {
+      padding: 1rem 1.1rem;
+      background: var(--bg-card);
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .select-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--text-muted);
+    }
+
+    .select-card.selected {
+      background: var(--bg-card-selected);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 0 20px var(--accent-glow);
+    }
+
+    .select-card.selected .card-label {
+      color: var(--accent-hover);
+    }
+
+    .select-card .card-label {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .select-card .card-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    /* ── Personality Cards (wider) ── */
+    .personality-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .personality-card {
+      padding: 1.2rem;
+    }
+
+    /* ── Toggle Card (integrations) ── */
+    .toggle-card {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 1rem 1.1rem;
+      background: var(--bg-card);
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      margin-bottom: 0.6rem;
+    }
+
+    .toggle-card:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .toggle-card.enabled {
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .toggle-card .toggle-info {
+      flex: 1;
+      margin-right: 1rem;
+    }
+
+    .toggle-card .toggle-label {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .toggle-card .toggle-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, opacity 0.3s ease;
+      opacity: 0;
+    }
+
+    .toggle-card.enabled .toggle-desc {
+      max-height: 60px;
+      opacity: 1;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+      background: var(--text-muted);
+      border-radius: 12px;
+      transition: background var(--transition-fast);
+      margin-top: 2px;
+    }
+
+    .toggle-card.enabled .toggle-switch {
+      background: var(--accent);
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      background: #fff;
+      border-radius: 50%;
+      transition: transform var(--transition-fast);
+    }
+
+    .toggle-card.enabled .toggle-switch::after {
+      transform: translateX(20px);
+    }
+
+    /* ── Weekend Toggle ── */
+    .weekend-toggle {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .weekend-toggle .toggle-switch {
+      cursor: pointer;
+    }
+
+    .weekend-toggle .toggle-text {
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    /* ── Notice Box ── */
+    .notice {
+      padding: 1rem 1.2rem;
+      background: rgba(124, 92, 252, 0.08);
+      border: 1px solid rgba(124, 92, 252, 0.2);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      margin-bottom: 1rem;
+    }
+
+    .notice.warning {
+      background: rgba(255, 77, 106, 0.08);
+      border-color: rgba(255, 77, 106, 0.2);
+    }
+
+    /* ── Project Blocks ── */
+    .project-block {
+      background: var(--bg-card);
+      border: 1px solid var(--text-muted);
+      border-radius: var(--radius-md);
+      padding: 1.2rem;
+      margin-bottom: 1rem;
+      position: relative;
+    }
+
+    .project-block .project-number {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.75rem;
+    }
+
+    .project-block .field-group {
+      margin-bottom: 0.75rem;
+    }
+
+    .project-block .field-group:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .btn-remove-project {
+      position: absolute;
+      top: 0.8rem;
+      right: 0.8rem;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 0.25rem;
+      line-height: 1;
+      transition: color var(--transition-fast);
+    }
+
+    .btn-remove-project:hover {
+      color: var(--danger);
+    }
+
+    .btn-add-project {
+      display: block;
+      width: 100%;
+      padding: 0.85rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      font-family: var(--font);
+      color: var(--accent);
+      background: transparent;
+      border: 1px dashed var(--text-muted);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-add-project:hover {
+      border-color: var(--accent);
+      background: rgba(124, 92, 252, 0.05);
+    }
+
+    .btn-add-project:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ── Navigation Buttons ── */
+    .section-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2rem;
+      gap: 1rem;
+    }
+
+    .btn-back, .btn-next, .btn-generate {
+      padding: 0.8rem 2rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: var(--font);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      border: none;
+    }
+
+    .btn-back {
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid var(--text-muted);
+    }
+
+    .btn-back:hover {
+      color: var(--text-primary);
+      border-color: var(--text-secondary);
+    }
+
+    .btn-next {
+      color: #fff;
+      background: var(--accent);
+      margin-left: auto;
+    }
+
+    .btn-next:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+
+    .btn-generate {
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), #9478ff);
+      padding: 1rem 3rem;
+      font-size: 1.1rem;
+      margin-left: auto;
+    }
+
+    .btn-generate:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px var(--accent-glow);
+    }
+
+    /* ── Error Message ── */
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.85rem;
+      margin-top: 0.5rem;
+      display: none;
+    }
+
+    .error-msg.visible {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .shake {
+      animation: shake 0.4s ease;
+    }
+
+    /* ── Output Screen ── */
+    #output .screen-inner {
+      max-width: 720px;
+    }
+
+    .output-title {
+      font-size: clamp(1.5rem, 4vw, 2rem);
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    .output-steps {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .output-steps h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      color: var(--accent);
+    }
+
+    .output-steps ol {
+      list-style: none;
+      counter-reset: step;
+    }
+
+    .output-steps li {
+      counter-increment: step;
+      padding: 0.4rem 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      padding-left: 2rem;
+      position: relative;
+    }
+
+    .output-steps li::before {
+      content: counter(step);
+      position: absolute;
+      left: 0;
+      top: 0.45rem;
+      width: 1.4rem;
+      height: 1.4rem;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #outputText {
+      width: 100%;
+      min-height: 400px;
+      padding: 1rem;
+      font-size: 0.85rem;
+      font-family: 'Inter', monospace;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      border: 1px solid var(--text-muted);
+      border-radius: var(--radius-sm);
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .output-actions {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-copy, .btn-download {
+      flex: 1;
+      min-width: 140px;
+      padding: 0.85rem 1.5rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: var(--font);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      border: none;
+    }
+
+    .btn-copy {
+      color: #fff;
+      background: var(--accent);
+    }
+
+    .btn-copy:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-copy.copied {
+      background: var(--success);
+    }
+
+    .btn-download {
+      color: var(--text-primary);
+      background: var(--bg-card);
+      border: 1px solid var(--text-muted);
+    }
+
+    .btn-download:hover {
+      border-color: var(--text-secondary);
+    }
+
+    .btn-start-over {
+      display: block;
+      width: 100%;
+      text-align: center;
+      margin-top: 1.5rem;
+      padding: 0.75rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-family: var(--font);
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: color var(--transition-fast);
+    }
+
+    .btn-start-over:hover {
+      color: var(--text-secondary);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .screen {
+        padding: 1.5rem 1rem;
+        align-items: flex-start;
+        padding-top: 3.5rem;
+      }
+
+      #hero {
+        align-items: center;
+        padding-top: 0;
+      }
+
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card-grid.two-col,
+      .card-grid.three-col {
+        grid-template-columns: 1fr;
+      }
+
+      .personality-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-nav {
+        flex-direction: column;
+      }
+
+      .btn-back, .btn-next, .btn-generate {
+        width: 100%;
+        text-align: center;
+        margin-left: 0;
+      }
+
+      .btn-back {
+        order: 2;
+      }
+
+      .btn-next, .btn-generate {
+        order: 1;
+      }
+
+      .output-actions {
+        flex-direction: column;
+      }
+    }
+
+    /* ── Plan cards container ── */
+    #planCardsContainer {
+      margin-top: 1.5rem;
+      min-height: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    #planCardsContainer.hidden {
+      display: none;
+    }
+
+    /* ── Distraction cap field ── */
+    #distractionCapField {
+      transition: opacity 0.3s ease;
+    }
+
+    #distractionCapField.hidden {
+      display: none;
+    }
+
+    /* ── Integration empty state ── */
+    #integrationNotice {
+      display: none;
+    }
+
+    /* ── Scrollbar styling ── */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--text-muted);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<div id="app">
+
+  <!-- ═══ Screen 0: Hero ═══ -->
+  <div id="hero" class="screen active">
+    <div class="screen-inner">
+      <h1>[PROJECT_NAME]</h1>
+      <p class="subtitle">Build your personalised AI life orchestrator in 5 minutes.<br>Answer a few questions. Get a system prompt. Paste it. Go.</p>
+      <button class="btn-begin" onclick="navigateTo(1)">Begin</button>
+    </div>
+  </div>
+
+  <!-- ═══ Screen 1: Who are you ═══ -->
+  <div class="screen" data-section="1">
+    <div class="screen-inner">
+      <p class="section-label">1 of 6</p>
+      <h2 class="section-title">Who are you?</h2>
+      <p class="section-subtitle">The basics. So your orchestrator actually knows who it's working with.</p>
+
+      <div class="field-group">
+        <label class="field-label" for="userName">Your name</label>
+        <input type="text" id="userName" placeholder="First name is fine">
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="lifeSituation">In one or two sentences, what does your life look like right now?</label>
+        <textarea id="lifeSituation" rows="3" placeholder="Work, study, projects, anything that takes up your mental space"></textarea>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="oneThing">What is the one thing you need to make happen in the next 3-6 months?</label>
+        <textarea id="oneThing" rows="3" placeholder="Not a list — the one thing that would mean the period was not wasted"></textarea>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="deadline">Is there a hard deadline or real consequence attached to that? <span class="optional">(optional)</span></label>
+        <input type="text" id="deadline" placeholder="contract ends July, visa tied to employment, defence in October, etc.">
+      </div>
+
+      <p class="error-msg" id="error-1"></p>
+
+      <div class="section-nav">
+        <button class="btn-back" onclick="navigateTo(0)">Back</button>
+        <button class="btn-next" onclick="tryNavigate(2)">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Screen 2: Your AI ═══ -->
+  <div class="screen" data-section="2">
+    <div class="screen-inner">
+      <p class="section-label">2 of 6</p>
+      <h2 class="section-title">Your AI</h2>
+      <p class="section-subtitle">Which platform do you use? This determines what integrations are available.</p>
+
+      <div class="field-group">
+        <label class="field-label">Which AI do you use most?</label>
+        <div class="card-grid three-col" id="platformCards">
+          <div class="select-card" data-group="platform" data-value="claude">
+            <div class="card-label">Claude</div>
+            <div class="card-desc">Anthropic</div>
+          </div>
+          <div class="select-card" data-group="platform" data-value="chatgpt">
+            <div class="card-label">ChatGPT</div>
+            <div class="card-desc">OpenAI</div>
+          </div>
+          <div class="select-card" data-group="platform" data-value="gemini">
+            <div class="card-label">Gemini</div>
+            <div class="card-desc">Google</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="planCardsContainer" class="hidden">
+        <div class="field-group">
+          <label class="field-label">Which plan are you on?</label>
+          <div class="card-grid" id="planCards"></div>
+        </div>
+      </div>
+
+      <p class="error-msg" id="error-2"></p>
+
+      <div class="section-nav">
+        <button class="btn-back" onclick="navigateTo(1)">Back</button>
+        <button class="btn-next" onclick="tryNavigate(3)">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Screen 3: How you work ═══ -->
+  <div class="screen" data-section="3">
+    <div class="screen-inner">
+      <p class="section-label">3 of 6</p>
+      <h2 class="section-title">How you work</h2>
+      <p class="section-subtitle">Your real patterns, not your ideal ones.</p>
+
+      <div class="field-group">
+        <label class="field-label">When are you most productive? <span class="optional">(select all that apply)</span></label>
+        <div class="card-grid" id="timeCards">
+          <div class="select-card" data-group="time" data-value="early_morning" data-multi="true">
+            <div class="card-label">Early morning</div>
+            <div class="card-desc">Before 8am</div>
+          </div>
+          <div class="select-card" data-group="time" data-value="morning" data-multi="true">
+            <div class="card-label">Morning</div>
+            <div class="card-desc">8am - 12pm</div>
+          </div>
+          <div class="select-card" data-group="time" data-value="afternoon" data-multi="true">
+            <div class="card-label">Afternoon</div>
+            <div class="card-desc">12pm - 5pm</div>
+          </div>
+          <div class="select-card" data-group="time" data-value="evening" data-multi="true">
+            <div class="card-label">Evening</div>
+            <div class="card-desc">5pm - 9pm</div>
+          </div>
+          <div class="select-card" data-group="time" data-value="late_night" data-multi="true">
+            <div class="card-label">Late night</div>
+            <div class="card-desc">After 9pm</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">How structured do you want your day to feel?</label>
+        <div class="card-grid" id="structureCards">
+          <div class="select-card" data-group="structure" data-value="time_blocks">
+            <div class="card-label">Tight schedule</div>
+            <div class="card-desc">Time blocks for each activity</div>
+          </div>
+          <div class="select-card" data-group="structure" data-value="priority_list">
+            <div class="card-label">Priority list</div>
+            <div class="card-desc">I work through it in order</div>
+          </div>
+          <div class="select-card" data-group="structure" data-value="flexible">
+            <div class="card-label">Flexible</div>
+            <div class="card-desc">Depends on the day</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Do you want a separate weekend structure?</label>
+        <div class="weekend-toggle" id="weekendToggle">
+          <div class="toggle-switch" id="weekendSwitch"></div>
+          <span class="toggle-text" id="weekendLabel">No</span>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="distractionName">Is there something that reliably eats your time but doesn't move the needle? <span class="optional">(optional)</span></label>
+        <input type="text" id="distractionName" placeholder="email, social media, a side job, etc.">
+      </div>
+
+      <div class="field-group hidden" id="distractionCapField">
+        <label class="field-label" for="distractionCap">How many minutes per day should this be capped at? <span class="optional">(optional)</span></label>
+        <input type="number" id="distractionCap" placeholder="e.g. 60" min="0" max="480">
+      </div>
+
+      <p class="error-msg" id="error-3"></p>
+
+      <div class="section-nav">
+        <button class="btn-back" onclick="navigateTo(2)">Back</button>
+        <button class="btn-next" onclick="tryNavigate(4)">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Screen 4: What you're working on ═══ -->
+  <div class="screen" data-section="4">
+    <div class="screen-inner">
+      <p class="section-label">4 of 6</p>
+      <h2 class="section-title">What you're working on</h2>
+      <p class="section-subtitle">Your active projects. Not goals — the things you sit down and do.</p>
+
+      <div id="projectList">
+        <!-- project blocks rendered by JS -->
+      </div>
+
+      <button class="btn-add-project" id="btnAddProject" onclick="addProject()">+ Add another project</button>
+
+      <p class="error-msg" id="error-4"></p>
+
+      <div class="section-nav">
+        <button class="btn-back" onclick="navigateTo(3)">Back</button>
+        <button class="btn-next" onclick="tryNavigate(5)">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Screen 5: Integrations ═══ -->
+  <div class="screen" data-section="5">
+    <div class="screen-inner">
+      <p class="section-label">5 of 6</p>
+      <h2 class="section-title">Integrations</h2>
+      <p class="section-subtitle">Toggle on anything you want your orchestrator to use.</p>
+
+      <div id="integrationNotice" class="notice">
+        Most integrations require a paid plan. You can still generate your orchestrator — it will rely on in-chat memory and manual updates.
+      </div>
+
+      <div id="geminiNotice" class="notice warning" style="display:none;">
+        Gemini Gems have no persistent memory across sessions. Your orchestrator will include a Google Sheets memory log workaround — write a summary each session, paste the last row next time.
+      </div>
+
+      <div id="integrationGrid">
+        <!-- toggle cards rendered by JS -->
+      </div>
+
+      <p class="error-msg" id="error-5"></p>
+
+      <div class="section-nav">
+        <button class="btn-back" onclick="navigateTo(4)">Back</button>
+        <button class="btn-next" onclick="tryNavigate(6)">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Screen 6: Personality and name ═══ -->
+  <div class="screen" data-section="6">
+    <div class="screen-inner">
+      <p class="section-label">6 of 6</p>
+      <h2 class="section-title">Personality and name</h2>
+      <p class="section-subtitle">What should your orchestrator feel like?</p>
+
+      <div class="field-group">
+        <label class="field-label">Tone and personality</label>
+        <div class="personality-grid" id="personalityCards">
+          <div class="select-card personality-card" data-group="personality" data-value="strict">
+            <div class="card-label">Strict and direct</div>
+            <div class="card-desc">No cushioning, flags everything, makes you uncomfortable when you slip</div>
+          </div>
+          <div class="select-card personality-card" data-group="personality" data-value="sardonic">
+            <div class="card-label">Dry and sardonic</div>
+            <div class="card-desc">Honest with dark humour, a bit like Jarvis or TARS</div>
+          </div>
+          <div class="select-card personality-card" data-group="personality" data-value="warm">
+            <div class="card-label">Warm and structured</div>
+            <div class="card-desc">Supportive but holds you to the plan</div>
+          </div>
+          <div class="select-card personality-card" data-group="personality" data-value="neutral">
+            <div class="card-label">Neutral operator</div>
+            <div class="card-desc">Just runs the schedule, no personality</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="orchName">What do you want to call your orchestrator?</label>
+        <input type="text" id="orchName" placeholder="VERA, Sigma, Atlas, whatever feels right — or leave blank for a default">
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="openKeyword">What keyword should open your daily session?</label>
+        <input type="text" id="openKeyword" placeholder="start, hello, begin, morning — you type this to kick off each day">
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="closeKeyword">What keyword should close your daily session?</label>
+        <input type="text" id="closeKeyword" placeholder="closing, end, done, goodnight">
+      </div>
+
+      <p class="error-msg" id="error-6"></p>
+
+      <div class="section-nav">
+        <button class="btn-back" onclick="navigateTo(5)">Back</button>
+        <button class="btn-generate" onclick="generate()">Generate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Screen 7: Output ═══ -->
+  <div id="output" class="screen">
+    <div class="screen-inner">
+      <h2 class="output-title">Your builder prompt is ready</h2>
+
+      <div class="output-steps">
+        <h3>What to do next</h3>
+        <ol id="outputSteps">
+          <!-- populated by JS based on platform -->
+        </ol>
+      </div>
+
+      <textarea id="outputText" readonly></textarea>
+
+      <div class="output-actions">
+        <button class="btn-copy" id="btnCopy" onclick="copyOutput()">Copy</button>
+        <button class="btn-download" onclick="downloadOutput()">Download .txt</button>
+      </div>
+
+      <button class="btn-start-over" onclick="startOver()">Start over</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="builder.js"></script>
+</body>
+</html>
